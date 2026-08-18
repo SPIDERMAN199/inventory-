@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Operations - Smart Inventory Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-icon"><i class="fas fa-boxes-stacked"></i></div>
+                <span class="brand-title">Smart Inventory</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Core Module</div>
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie nav-icon"></i> <span class="nav-text">Dashboard</span></a>
+                <a href="products.html" class="nav-item"><i class="fas fa-box nav-icon"></i> <span class="nav-text">Products</span></a>
+                <a href="inventory.html" class="nav-item active"><i class="fas fa-boxes-packing nav-icon"></i> <span class="nav-text">Inventory Stock</span></a>
+                <a href="transactions.html" class="nav-item"><i class="fas fa-arrow-right-arrow-left nav-icon"></i> <span class="nav-text">Transactions</span></a>
+                
+                <div class="nav-section-title">Directory</div>
+                <a href="suppliers.html" class="nav-item"><i class="fas fa-truck-field nav-icon"></i> <span class="nav-text">Suppliers</span></a>
+                <a href="warehouses.html" class="nav-item"><i class="fas fa-warehouse nav-icon"></i> <span class="nav-text">Warehouses</span></a>
+                <a href="alerts.html" class="nav-item"><i class="fas fa-triangle-exclamation nav-icon"></i> <span class="nav-text">Alerts</span> <span id="alert-badge-count" class="badge-count" style="display:none;">0</span></a>
+
+                <div class="nav-section-title" data-role="admin">System</div>
+                <a href="users.html" class="nav-item" data-role="admin"><i class="fas fa-users-gear nav-icon"></i> <span class="nav-text">Users & Roles</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name">Loading...</div>
+                        <span class="user-role-badge role-admin">admin</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" title="Toggle Sidebar"><i class="fas fa-bars-staggered"></i></button>
+                    <button id="mobile-nav-toggle" class="mobile-nav-toggle"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title">Real-Time Inventory Stock Operations</h1>
+                </div>
+                <div class="topbar-right">
+                    <button id="btn-logout" class="btn-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <div class="control-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-inventory" placeholder="Search by SKU, product name, warehouse...">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filter-inv-warehouse" class="select-filter"><option value="">All Warehouses</option></select>
+                        
+                        <button class="btn btn-success" onclick="openStockInModal()"><i class="fas fa-plus-circle"></i> Stock In</button>
+                        <button class="btn btn-danger" onclick="openStockOutModal()"><i class="fas fa-minus-circle"></i> Stock Out</button>
+                        <button data-role="admin,manager" class="btn btn-secondary" onclick="openStockAdjModal()"><i class="fas fa-sliders"></i> Adjust</button>
+                        <button class="btn btn-primary" onclick="openStockTransferModal()"><i class="fas fa-right-left"></i> Transfer</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product SKU</th>
+                                <th class="cell-wrap">Product Name</th>
+                                <th>Warehouse Location</th>
+                                <th>Total Quantity</th>
+                                <th>Reserved</th>
+                                <th>Available Stock</th>
+                                <th>Last Updated</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px;">
+                                    <div class="spinner" style="margin: 0 auto;"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Stock In Modal -->
+    <div id="stock-in-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color:var(--success);"><i class="fas fa-plus-circle"></i> Stock In Operation</h3>
+                <button class="modal-close" onclick="closeStockInModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="stock-in-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Target Product *</label>
+                        <select id="stockin-product" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Destination Warehouse *</label>
+                        <select id="stockin-warehouse" class="form-select" required></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Quantity to Add *</label>
+                            <input type="number" min="1" id="stockin-qty" class="form-input" placeholder="e.g. 50" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">PO / Ref Number *</label>
+                            <input type="text" id="stockin-ref" class="form-input" placeholder="PO-2026-001" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes / Remarks</label>
+                        <input type="text" id="stockin-notes" class="form-input" placeholder="Received shipment from supplier">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeStockInModal()">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> Execute Stock In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock Out Modal -->
+    <div id="stock-out-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color:var(--danger);"><i class="fas fa-minus-circle"></i> Stock Out Operation</h3>
+                <button class="modal-close" onclick="closeStockOutModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="stock-out-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Select Product *</label>
+                        <select id="stockout-product" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Source Warehouse *</label>
+                        <select id="stockout-warehouse" class="form-select" required></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Quantity to Dispatch *</label>
+                            <input type="number" min="1" id="stockout-qty" class="form-input" placeholder="e.g. 10" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">SO / Ref Number *</label>
+                            <input type="text" id="stockout-ref" class="form-input" placeholder="SO-2026-101" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes / Customer Order</label>
+                        <input type="text" id="stockout-notes" class="form-input" placeholder="Fulfillment for sales order #101">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeStockOutModal()">Cancel</button>
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-truck-dispatch"></i> Execute Stock Out</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock Adjustment Modal -->
+    <div id="stock-adj-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color:var(--warning);"><i class="fas fa-sliders"></i> Stock Count Adjustment</h3>
+                <button class="modal-close" onclick="closeStockAdjModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="stock-adj-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Product *</label>
+                        <select id="adj-product" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Warehouse *</label>
+                        <select id="adj-warehouse" class="form-select" required></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">New Total Count *</label>
+                            <input type="number" min="0" id="adj-qty" class="form-input" placeholder="Exact verified stock count" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Audit / Ref Number *</label>
+                            <input type="text" id="adj-ref" class="form-input" placeholder="AUD-2026-Q3" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason for Adjustment *</label>
+                        <textarea id="adj-reason" class="form-textarea" placeholder="Physical stock audit discrepancy, damage, or breakage..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeStockAdjModal()">Cancel</button>
+                    <button type="submit" class="btn btn-warning"><i class="fas fa-save"></i> Save Adjustment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stock Transfer Modal -->
+    <div id="stock-transfer-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color:var(--primary);"><i class="fas fa-right-left"></i> Inter-Warehouse Stock Transfer</h3>
+                <button class="modal-close" onclick="closeStockTransferModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="stock-transfer-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Transfer Product *</label>
+                        <select id="transfer-product" class="form-select" required></select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">From Source Warehouse *</label>
+                            <select id="transfer-from-wh" class="form-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">To Destination Warehouse *</label>
+                            <select id="transfer-to-wh" class="form-select" required></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Transfer Quantity *</label>
+                            <input type="number" min="1" id="transfer-qty" class="form-input" placeholder="Units to move" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Transfer Manifest / Ref # *</label>
+                            <input type="text" id="transfer-ref" class="form-input" placeholder="TR-2026-009" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Transfer Notes</label>
+                        <input type="text" id="transfer-notes" class="form-input" placeholder="Regional stock rebalancing">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeStockTransferModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Execute Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/inventory.js"></script>
+</body>
+</html>

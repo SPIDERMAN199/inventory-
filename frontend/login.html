@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Inventory Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 440px;
+            padding: 36px;
+            box-shadow: var(--shadow-lg);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .login-brand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            border-radius: var(--radius-md);
+            color: #fff;
+            font-size: 26px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+        }
+        .demo-pills {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+        .demo-pills-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        .demo-btn-group {
+            display: flex;
+            gap: 8px;
+        }
+        .demo-btn {
+            flex: 1;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        .demo-btn:hover {
+            color: var(--text-main);
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <div class="login-brand">
+                <i class="fas fa-boxes-stacked"></i>
+            </div>
+            <h2 class="brand-title" style="font-size: 22px;">Smart Inventory</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Sign in to your enterprise account</p>
+        </div>
+
+        <form id="login-form">
+            <div class="form-group" style="margin-bottom: 18px;">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-input" placeholder="admin@example.com" required>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" id="btn-submit-login" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                <i class="fas fa-sign-in-alt"></i> Sign In to System
+            </button>
+        </form>
+
+        <div class="demo-pills">
+            <div class="demo-pills-title"><i class="fas fa-key"></i> Quick Fill Demo Accounts</div>
+            <div class="demo-btn-group">
+                <button type="button" class="demo-btn" onclick="fillDemo('admin@example.com', 'Admin@123')">Admin</button>
+                <button type="button" class="demo-btn" onclick="fillDemo('manager@example.com', 'Manager@123')">Manager</button>
+                <button type="button" class="demo-btn" onclick="fillDemo('staff@example.com', 'Staff@123')">Staff</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function fillDemo(email, pwd) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = pwd;
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('btn-submit-login');
+
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Signing in...';
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append('username', email);
+                formData.append('password', password);
+
+                const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Login failed');
+                }
+
+                ApiClient.setToken(data.access_token);
+                ApiClient.setUser(data.user);
+                ApiClient.showToast('Login successful! Welcome back.', 'success');
+
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 500);
+            } catch (err) {
+                ApiClient.showToast(err.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In to System';
+            }
+        });
+    </script>
+</body>
+</html>

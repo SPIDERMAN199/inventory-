@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Smart Inventory Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-icon"><i class="fas fa-boxes-stacked"></i></div>
+                <span class="brand-title">Smart Inventory</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Core Module</div>
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-pie nav-icon"></i> <span class="nav-text">Dashboard</span></a>
+                <a href="products.html" class="nav-item"><i class="fas fa-box nav-icon"></i> <span class="nav-text">Products</span></a>
+                <a href="inventory.html" class="nav-item"><i class="fas fa-boxes-packing nav-icon"></i> <span class="nav-text">Inventory Stock</span></a>
+                <a href="transactions.html" class="nav-item"><i class="fas fa-arrow-right-arrow-left nav-icon"></i> <span class="nav-text">Transactions</span></a>
+                
+                <div class="nav-section-title">Directory</div>
+                <a href="suppliers.html" class="nav-item"><i class="fas fa-truck-field nav-icon"></i> <span class="nav-text">Suppliers</span></a>
+                <a href="warehouses.html" class="nav-item"><i class="fas fa-warehouse nav-icon"></i> <span class="nav-text">Warehouses</span></a>
+                <a href="alerts.html" class="nav-item"><i class="fas fa-triangle-exclamation nav-icon"></i> <span class="nav-text">Alerts</span> <span id="alert-badge-count" class="badge-count" style="display:none;">0</span></a>
+
+                <div class="nav-section-title" data-role="admin">System</div>
+                <a href="users.html" class="nav-item active" data-role="admin"><i class="fas fa-users-gear nav-icon"></i> <span class="nav-text">Users & Roles</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name">Loading...</div>
+                        <span class="user-role-badge role-admin">admin</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" title="Toggle Sidebar"><i class="fas fa-bars-staggered"></i></button>
+                    <button id="mobile-nav-toggle" class="mobile-nav-toggle"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title">User Accounts & Role Management</h1>
+                </div>
+                <div class="topbar-right">
+                    <button id="btn-logout" class="btn-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <div class="control-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-users" placeholder="Search user name or email...">
+                    </div>
+                    <button class="btn btn-primary" onclick="openAddUserModal()"><i class="fas fa-user-plus"></i> Add New User</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Full Name</th>
+                                <th>Email Address</th>
+                                <th>Assigned Role</th>
+                                <th>Status</th>
+                                <th>Created Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px;">
+                                    <div class="spinner" style="margin: 0 auto;"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div id="user-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-user-title" class="modal-title">Add User</h3>
+                <button class="modal-close" onclick="closeUserModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <form id="user-form">
+                <div class="modal-body">
+                    <input type="hidden" id="user-id">
+
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" id="user-name" class="form-input" placeholder="John Doe" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" id="user-email" class="form-input" placeholder="john@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="user-password" class="form-input" placeholder="••••••••">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Role *</label>
+                            <select id="user-role" class="form-select" required>
+                                <option value="staff">Staff</option>
+                                <option value="manager">Manager</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="justify-content: flex-end;">
+                            <label class="form-label" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                <input type="checkbox" id="user-active" checked style="width:18px; height:18px;"> Account Active
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/users.js"></script>
+</body>
+</html>

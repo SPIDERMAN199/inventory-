@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Inventory Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-icon"><i class="fas fa-boxes-stacked"></i></div>
+                <span class="brand-title">Smart Inventory</span>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Core Module</div>
+                <a href="dashboard.html" class="nav-item active"><i class="fas fa-chart-pie nav-icon"></i> <span class="nav-text">Dashboard</span></a>
+                <a href="products.html" class="nav-item"><i class="fas fa-box nav-icon"></i> <span class="nav-text">Products</span></a>
+                <a href="inventory.html" class="nav-item"><i class="fas fa-boxes-packing nav-icon"></i> <span class="nav-text">Inventory Stock</span></a>
+                <a href="transactions.html" class="nav-item"><i class="fas fa-arrow-right-arrow-left nav-icon"></i> <span class="nav-text">Transactions</span></a>
+                
+                <div class="nav-section-title">Directory</div>
+                <a href="suppliers.html" class="nav-item"><i class="fas fa-truck-field nav-icon"></i> <span class="nav-text">Suppliers</span></a>
+                <a href="warehouses.html" class="nav-item"><i class="fas fa-warehouse nav-icon"></i> <span class="nav-text">Warehouses</span></a>
+                <a href="alerts.html" class="nav-item"><i class="fas fa-triangle-exclamation nav-icon"></i> <span class="nav-text">Alerts</span> <span id="alert-badge-count" class="badge-count" style="display:none;">0</span></a>
+
+                <div class="nav-section-title" data-role="admin">System</div>
+                <a href="users.html" class="nav-item" data-role="admin"><i class="fas fa-users-gear nav-icon"></i> <span class="nav-text">Users & Roles</span></a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name">Loading...</div>
+                        <span class="user-role-badge role-admin">admin</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="sidebar-toggle-btn" class="sidebar-toggle-btn" title="Toggle Sidebar"><i class="fas fa-bars-staggered"></i></button>
+                    <button id="mobile-nav-toggle" class="mobile-nav-toggle"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title">Inventory Overview & Statistics</h1>
+                </div>
+                <div class="topbar-right">
+                    <button id="btn-logout" class="btn-logout"><i class="fas fa-right-from-bracket"></i> Logout</button>
+                </div>
+            </header>
+
+            <main class="content-area">
+                <!-- KPI Statistics Grid -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-title">Total Active Products</div>
+                            <div id="kpi-total-products" class="kpi-value">0</div>
+                            <div class="kpi-subtext">Active catalog SKUs</div>
+                        </div>
+                        <div class="kpi-icon-wrapper kpi-blue"><i class="fas fa-box"></i></div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-title">Total Suppliers</div>
+                            <div id="kpi-total-suppliers" class="kpi-value">0</div>
+                            <div class="kpi-subtext">Verified supply vendors</div>
+                        </div>
+                        <div class="kpi-icon-wrapper kpi-purple"><i class="fas fa-truck"></i></div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-title">Warehouses</div>
+                            <div id="kpi-total-warehouses" class="kpi-value">0</div>
+                            <div class="kpi-subtext">Storage facilities</div>
+                        </div>
+                        <div class="kpi-icon-wrapper kpi-cyan"><i class="fas fa-warehouse"></i></div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-title">Total Stock Units</div>
+                            <div id="kpi-total-units" class="kpi-value">0</div>
+                            <div class="kpi-subtext">Physical units on hand</div>
+                        </div>
+                        <div class="kpi-icon-wrapper kpi-green"><i class="fas fa-cubes"></i></div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-title">Low Stock Items</div>
+                            <div id="kpi-low-stock" class="kpi-value">0</div>
+                            <div class="kpi-subtext">Below reorder level</div>
+                        </div>
+                        <div class="kpi-icon-wrapper kpi-amber"><i class="fas fa-exclamation-triangle"></i></div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-title">Out of Stock</div>
+                            <div id="kpi-out-of-stock" class="kpi-value">0</div>
+                            <div class="kpi-subtext">Zero inventory units</div>
+                        </div>
+                        <div class="kpi-icon-wrapper kpi-red"><i class="fas fa-circle-xmark"></i></div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-title">Today's Transactions</div>
+                            <div id="kpi-today-tx" class="kpi-value">0</div>
+                            <div class="kpi-subtext">Movements recorded today</div>
+                        </div>
+                        <div class="kpi-icon-wrapper kpi-blue"><i class="fas fa-arrow-right-arrow-left"></i></div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2 class="chart-title"><i class="fas fa-chart-line" style="color:var(--primary);"></i> 7-Day Stock Movement (Stock In vs Stock Out)</h2>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="movementChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2 class="chart-title"><i class="fas fa-chart-pie" style="color:var(--success);"></i> Stock by Category</h2>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widgets-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2 class="chart-title"><i class="fas fa-city" style="color:var(--info);"></i> Stock Units by Warehouse</h2>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="warehouseChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card" style="padding: 0; overflow: hidden;">
+                        <div class="chart-header" style="padding: 20px 24px 12px 24px;">
+                            <h2 class="chart-title" style="color: var(--warning);"><i class="fas fa-triangle-exclamation"></i> Low & Out of Stock Products</h2>
+                        </div>
+                        <div class="table-container" style="border: none; box-shadow: none;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Product / SKU</th>
+                                        <th>Warehouse</th>
+                                        <th>Available</th>
+                                        <th>Reorder</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="low-stock-tbody">
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 20px;">
+                                            <div class="spinner" style="margin: 0 auto;"></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
